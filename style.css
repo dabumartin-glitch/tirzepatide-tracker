@@ -101,6 +101,11 @@ button.ghost:hover{color:var(--fg);background:var(--raised)}
 button.danger{border-color:var(--bad);color:var(--bad);font-size:13px;padding:0 8px;margin-right:-8px}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
+button.fold{display:inline-flex;align-items:center;gap:8px;font-size:18px;line-height:24px;padding:0 8px;margin-left:-8px;border-color:transparent;background:transparent}
+button.fold:hover{background:var(--raised)}
+button.fold svg{color:var(--muted);transition:transform .18s var(--ease)}
+button.fold[aria-expanded="true"] svg{transform:rotate(90deg)}
+
 /* Forms */
 .form{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
 .field{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -168,7 +173,7 @@ dialog .actions{display:flex;justify-content:flex-end;gap:8px}
   .log-row .note{grid-column:1/4;grid-row:2;padding-bottom:8px}.log-row .note:empty,.log-row.head .note{display:none}
   .log-row > :last-child{justify-self:end}
 }
-@media (prefers-reduced-motion:reduce){button,details.settings summary svg{transition:none}}
+@media (prefers-reduced-motion:reduce){button,button.fold svg,details.settings summary svg{transition:none}}
 
 /* Sign-in */
 .auth{max-width:400px;margin:0 auto;padding:12vh max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:24px}

@@ -555,6 +555,14 @@
       $("retry").hidden = false; $("retry").onclick = () => enter(user);
     }
   }
+  // ---------- dose schedule fold ----------
+  // Closed by default when the panels stack, so weight progress is within reach on a phone.
+  function foldSchedule(open){ $("schedule").hidden = !open; $("schedToggle").setAttribute("aria-expanded", String(open)); }
+  const stacked = matchMedia("(max-width:960px)");
+  foldSchedule(!stacked.matches);
+  stacked.addEventListener("change", e => foldSchedule(!e.matches));
+  $("schedToggle").addEventListener("click", () => foldSchedule($("schedule").hidden));
+
   $("signOut").addEventListener("click", async () => {
     if (writing || dirty){ setStatus("err", "Still saving. Try again in a moment"); if (!writing) save(); return; }
     await sb.auth.signOut({ scope: "local" });
