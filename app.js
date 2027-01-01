@@ -471,6 +471,7 @@
   });
 
   // ---------- sign-in ----------
+  const cfg = window.TRACKER_CONFIG || {};
   let authMode = "in"; // in, up, forgot, reset
   const show = id => ["auth","loading","app"].forEach(x => { $(x).hidden = x !== id; });
   function authMsg(t, err){ $("authMsg").textContent = t; $("authMsg").className = "msg" + (err ? " err" : ""); }
@@ -483,6 +484,7 @@
       reset:  ["Choose a new password.", "Save password", ""]
     }[m];
     $("authLead").textContent = T[0]; $("authBtn").textContent = T[1]; $("toggleAuth").textContent = T[2];
+    $("toggleAuth").hidden = m === "in" && !cfg.signups;
     $("emailField").hidden = m === "reset"; $("passField").hidden = m === "forgot";
     $("authLinks").hidden = m === "reset"; $("forgot").hidden = m !== "in";
     $("passLabel").textContent = m === "up" || m === "reset" ? "Password (at least 8 characters)" : "Password";
@@ -559,7 +561,6 @@
     if (userId) leave();
   });
 
-  const cfg = window.TRACKER_CONFIG || {};
   if (!cfg.url || !cfg.key){ $("loadMsg").textContent = "This site isn't connected to its database yet. Add the project URL and key to config.js."; return; }
   const linkError = new URLSearchParams(location.hash.slice(1)).get("error_code");
   sb = supabase.createClient(cfg.url, cfg.key);
