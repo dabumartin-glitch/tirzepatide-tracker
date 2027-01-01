@@ -177,6 +177,13 @@
     document.getElementById("subtitle").textContent = `Started ${niceW(S().startDate)}, injection day ${new Date(parse(S().startDate)).toLocaleDateString(undefined,{weekday:"long",timeZone:"UTC"})}`;
   }
 
+  const TILE_ICONS = {
+    scale: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 10a7 7 0 0 1 10 0l-2.5 2.5h-5z"/><path d="m12 12.5 1-3"/>',
+    down: '<path d="m3 7 6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',
+    syringe: '<path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3a2.4 2.4 0 0 1-3.4 0l-.6-.6a2.4 2.4 0 0 1 0-3.4L15 5z"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/>',
+    calendar: '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>'
+  };
+  const tileIcon = n => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TILE_ICONS[n]}</svg>`;
   function renderTiles(){
     const cur = latestWeight(), sw = startWeight(), u = U();
     const lost = cur && sw != null ? sw - cur.kg : null;
@@ -190,12 +197,12 @@
     }
     const bmi = cur && S().heightCm ? cur.kg / Math.pow(S().heightCm/100, 2) : null;
     const tiles = [
-      {l:"Current weight", big: cur ? `${w1(cur.kg)}<small>${u}</small>` : "—", sub: cur ? `Weighed ${nice(cur.date)}${bmi ? ` · BMI ${bmi.toFixed(1)}` : ""}` : "Add your first weigh-in below"},
-      {l:"Lost so far", big: lost != null ? `${lost >= 0 ? "" : "+"}${Math.abs(toDisp(lost)).toFixed(1)}<small>${u}</small>` : "—", sub: pct != null ? `${pct.toFixed(1)}% of starting weight` : "Needs a starting weight"},
-      {l:"This week's dose", big: `${mgForWeek(cw)}<small>mg</small>`, sub: currentWeek() < 0 ? "Plan hasn't started" : `Week ${cw+1} · step ${phaseOfWeek(cw)+1} of ${S().steps.length}`},
-      {l:"Next injection", big: ndBig, date: true, sub: ndSub, hl: nd && nd.k === "due"}
+      {i:"scale", l:"Current weight", big: cur ? `${w1(cur.kg)}<small>${u}</small>` : "—", sub: cur ? `Weighed ${nice(cur.date)}${bmi ? ` · BMI ${bmi.toFixed(1)}` : ""}` : "Add your first weigh-in below"},
+      {i:"down", l:"Lost so far", big: lost != null ? `${lost >= 0 ? "" : "+"}${Math.abs(toDisp(lost)).toFixed(1)}<small>${u}</small>` : "—", sub: pct != null ? `${pct.toFixed(1)}% of starting weight` : "Needs a starting weight"},
+      {i:"syringe", l:"This week's dose", big: `${mgForWeek(cw)}<small>mg</small>`, sub: currentWeek() < 0 ? "Plan hasn't started" : `Week ${cw+1} · step ${phaseOfWeek(cw)+1} of ${S().steps.length}`},
+      {i:"calendar", l:"Next injection", big: ndBig, date: true, sub: ndSub, hl: nd && nd.k === "due"}
     ];
-    document.getElementById("tiles").innerHTML = tiles.map(t => `<div class="tile${t.hl ? " hl" : ""}"><span class="label">${t.l}</span><span class="big${t.date ? " date" : ""}">${t.big}</span><span class="sub">${esc(t.sub)}</span></div>`).join("");
+    document.getElementById("tiles").innerHTML = tiles.map(t => `<div class="tile${t.hl ? " hl" : ""}"><span class="label">${tileIcon(t.i)}${t.l}</span><span class="big${t.date ? " date" : ""}">${t.big}</span><span class="sub">${esc(t.sub)}</span></div>`).join("");
   }
 
   function renderSchedule(){
