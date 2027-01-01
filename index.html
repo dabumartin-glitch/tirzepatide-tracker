@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Tirzepatide Tracker</title>
+<!-- Design follows the unslop skill by Damir Sokolovsky (https://github.com/heydamir/unslop), CC BY 4.0 -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f6b64'/%3E%3Cpath d='M8 24v-6M13 24V15M18 24V12M23 24V8' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="auth" id="auth" hidden>
+  <div>
+    <div class="ticks" aria-hidden="true"><span class="logged c0"><i style="height:20px"></i></span><span class="logged c1"><i style="height:28px"></i></span><span class="logged c2"><i style="height:36px"></i></span><span class="logged c3"><i style="height:44px"></i></span></div>
+    <h1 style="margin-top:20px">Tirzepatide Tracker</h1>
+    <p id="authLead"></p>
+  </div>
+  <form class="panel" id="authForm" novalidate>
+    <div class="field" id="emailField"><label for="email">Email</label><input type="email" id="email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+    <div class="field" id="passField"><label for="password" id="passLabel">Password</label><input type="password" id="password" name="password" autocomplete="current-password"></div>
+    <p class="msg" id="authMsg" role="status"></p>
+    <button class="primary" type="submit" id="authBtn">Sign in</button>
+    <div class="links" id="authLinks"><button type="button" class="ghost" id="toggleAuth"></button><button type="button" class="ghost" id="forgot">Forgot password?</button></div>
+  </form>
+</main>
+<main class="auth" id="loading"><p class="msg" id="loadMsg" role="status">Loading…</p><div><button type="button" id="retry" hidden>Try again</button></div></main>
+<div class="wrap" id="app" hidden>
+  <header class="top">
+    <div>
+      <h1>Tirzepatide Tracker</h1>
+      <p id="subtitle">Weekly doses and weigh-ins, one place</p>
+    </div>
+    <div class="head-right">
+      <div class="seg-ctl" role="group" aria-label="Weight units">
+        <button type="button" id="uKg" data-unit="kg" aria-pressed="true">kg</button>
+        <button type="button" id="uLb" data-unit="lb" aria-pressed="false">lb</button>
+      </div>
+      <div class="status" id="status" role="status"><i></i><span>Loading…</span></div>
+      <button type="button" id="signOut">Sign out</button>
+    </div>
+  </header>
+
+  <section class="strip panel" aria-label="Dose titration plan">
+    <div class="card-head"><span class="label">Titration plan</span><span class="meta-text" id="planNote"></span></div>
+    <div class="scale" id="scale"></div>
+  </section>
+
+  <section class="tiles panel" id="tiles" aria-label="Summary"></section>
+
+  <div class="cols">
+    <section class="card panel" aria-labelledby="schedTitle">
+      <div class="card-head">
+        <h2 id="schedTitle">Dose schedule</h2>
+        <button type="button" id="logExtra">Log a dose</button>
+      </div>
+      <div id="schedule"></div>
+    </section>
+
+    <section class="card panel" aria-labelledby="wTitle">
+      <div class="card-head">
+        <h2 id="wTitle">Weight progress</h2>
+        <span class="meta-text" id="wSummary"></span>
+      </div>
+      <div id="goal"></div>
+      <div class="chart" id="chart"></div>
+      <form class="form" id="wForm" autocomplete="off">
+        <div class="field"><label for="wDate">Date</label><input type="date" id="wDate" required></div>
+        <div class="field"><label for="wVal" id="wValLabel">Weight (kg)</label><input type="number" id="wVal" step="0.1" min="20" max="400" inputmode="decimal" required></div>
+        <div class="field grow"><label for="wNote">Note (optional)</label><input type="text" id="wNote" maxlength="120" placeholder="e.g. morning, after workout"></div>
+        <button class="primary" type="submit">Add weigh-in</button>
+      </form>
+      <div class="log" id="wLog"></div>
+    </section>
+  </div>
+
+  <details class="settings panel" id="settings">
+    <summary>Plan and profile settings<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary>
+    <form class="form" id="sForm" autocomplete="off">
+      <div class="field"><label for="sStart">First dose date</label><input type="date" id="sStart"></div>
+      <div class="field"><label for="sStartW" id="sStartWL">Starting weight</label><input type="number" id="sStartW" step="0.1" min="20" max="400" inputmode="decimal"></div>
+      <div class="field"><label for="sGoal" id="sGoalL">Goal weight</label><input type="number" id="sGoal" step="0.1" min="20" max="400" inputmode="decimal"></div>
+      <div class="field"><label for="sHeight">Height (cm)</label><input type="number" id="sHeight" step="0.5" min="100" max="250" inputmode="decimal"></div>
+      <div class="field"><label for="sWeeks">Weeks per dose step</label><input type="number" id="sWeeks" step="1" min="1" max="12"></div>
+      <button class="primary" type="submit">Save settings</button>
+    </form>
+    <div class="account">
+      <span class="who">Signed in as <span id="who"></span></span>
+      <button type="button" id="exportBtn">Download backup</button>
+      <button type="button" id="importBtn">Import backup</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <p class="msg" id="backupMsg" role="status" style="flex-basis:100%"></p>
+    </div>
+  </details>
+
+  <p class="foot">Plan: 2.5 mg weekly for 4 weeks, then 5 mg, 7.5 mg and 10 mg, each for 4 weeks. This tracker is a log, not medical advice. Follow your prescriber's instructions for dose changes and missed doses.</p>
+</div>
+
+<dialog id="doseDlg">
+  <form method="dialog" id="dForm">
+    <h2 id="dTitle">Log dose</h2>
+    <div class="form">
+      <div class="field"><label for="dDate">Date</label><input type="date" id="dDate" required></div>
+      <div class="field"><label for="dMg">Dose (mg)</label>
+        <select id="dMg"><option>2.5</option><option>5</option><option>7.5</option><option>10</option><option>12.5</option><option>15</option></select></div>
+    </div>
+    <div class="field"><span class="label">Injection site</span><div class="sites" id="sites"></div></div>
+    <div class="field"><label for="dNote">Side effects or notes</label><input type="text" id="dNote" maxlength="160" placeholder="e.g. mild nausea day 2"></div>
+    <div class="actions"><button type="button" id="dCancel">Cancel</button><button class="primary" type="submit" id="dSave">Save dose</button></div>
+  </form>
+</dialog>
+<script src="supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
